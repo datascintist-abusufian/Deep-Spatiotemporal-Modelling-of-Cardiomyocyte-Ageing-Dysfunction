@@ -48,7 +48,19 @@ Optical-flow validation included frame warping against a zero-motion baseline, f
 | [Predictive modelling notebook](Predictive_Modelling_only_86%25.ipynb) | Earlier 18-feature Transformer experiment using a stratified sequence split. It consumes precomputed features. |
 | [Earlier results figure](docs/figures/results_overview.png) | Held-out confusion matrix and ROC curves from the committed earlier notebook run. |
 
-This checkout contains the earlier implementation. The revised 10-feature feature-extraction scripts, grouped splits, cached features, and final model weights are not included in the public repository. The earlier notebook’s 86.1% test accuracy belongs to its own evaluation and should be cited with that protocol.
+The [revision scripts](scripts/) implement the grouped 10-feature evaluation and supporting analyses. The earlier notebook remains available as a separate experiment.
+
+| Revision file | Purpose |
+| --- | --- |
+| [01_perclass_metrics.py](scripts/01_perclass_metrics.py) | Per-class metrics and confusion matrices from saved grouped predictions |
+| [02_flow_validation.py](scripts/02_flow_validation.py) | Optical-flow validation using real and synthetic frame pairs |
+| [03_retrain.py](scripts/03_retrain.py) | FOV-grouped retraining and out-of-fold prediction export |
+| [04_compare_runs.py](scripts/04_compare_runs.py) | Paired comparisons of the primary and alternative runs |
+| [05_extract_features.py](scripts/05_extract_features.py) | Feature extraction for optical-flow and resolution comparisons |
+| [06_checks.py](scripts/06_checks.py) | Frame export, optical-flow settings, and per-class AUC checks |
+| [10_class_distributions.py](10_class_distributions.py) | Descriptive feature summaries by visual phenotype |
+
+The scripts retain their original Windows paths. To run them locally, point the input and output paths to your own analysis folders. The repository includes code only for the revision. The microscopy dataset, annotations, grouped splits, cached features, prediction files, and final model weights are not included. The earlier notebook’s 86.1% test accuracy belongs to its own evaluation and should be cited with that protocol.
 
 To run the earlier notebook, supply the expected per-frame-pair feature CSV, `merged_dataset_with_updated_entropy.csv`, and set its path in `load_and_prepare`. The notebook was developed in Google Colab with PyTorch, pandas, NumPy, scikit-learn, Matplotlib, and Seaborn. In-house microscopy data access is subject to a University of East London data-use agreement.
 
