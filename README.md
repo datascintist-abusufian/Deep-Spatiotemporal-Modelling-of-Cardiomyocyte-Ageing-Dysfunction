@@ -1,78 +1,73 @@
-# Deep Spatiotemporal Modelling of Cardiomyocyte Ageing Dysfunction
+# Optical Flow and Temporal Modelling for Human iPSC-Derived Cardiomyocyte Phenotyping
 
-Optical-flow-driven detection of cardiomyocyte ageing and injury from live-cell microscopy video, using a Transformer encoder over motion-phenotype time series.
+Phase-contrast microscopy captures cardiomyocyte motion without fluorescent labels. This project asks whether short recordings contain enough motion information to distinguish visually annotated phenotypes in fields of view (FOVs) held out from training.
 
-Presented at the British Society for Cardiovascular Research / British Cardiovascular Society meeting: *Advanced transformer-based AI framework for early detection and prediction of cardiomyocyte ageing and injury using motion phenotyping*, Heart 111 (Suppl 3), A269-A271 (2025).
+The revised manuscript introduces a dataset collected in the **Bioscience Laboratory at the University of East London** and evaluates a compact Feature Transformer on optical-flow and region-of-interest (ROI) descriptors.
 
-## At a glance
+## Revised manuscript at a glance
 
-![Confusion matrix and ROC curves on the held-out test set](docs/figures/results_overview.png)
+| Study component | Revised analysis |
+| --- | --- |
+| Acquisition | 16 source videos, with 15 FOVs contributing model sequences |
+| Modelling cohort | 448 sequences: 82 Healthy, 41 Aged, and 325 Damaged |
+| Temporal input | Nine frames sampled at 5 Hz, yielding eight transitions over 1.6 seconds |
+| Feature input | Eight motion descriptors and two ROI geometry descriptors per transition |
+| Evaluation | Five FOV-grouped outer folds repeated across five seeds, with model selection inside the training folds |
 
-**Figure 1.** Held-out test set (101 windows of 8 frame pairs). Left: confusion matrix. Right: one-vs-rest ROC curves per class. Both are outputs of the committed notebook run (`set_seed(42)`).
+## Workflow block diagram
 
-| Class | Precision | Recall | F1 | ROC-AUC | Support |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Healthy | 0.85 | 0.85 | 0.85 | 0.95 | 34 |
-| Aged | 0.90 | 0.79 | 0.84 | 0.92 | 34 |
-| Damaged | 0.84 | 0.94 | 0.89 | 0.97 | 33 |
-| **Overall** | **0.86** (macro) | **0.86** (macro) | **0.86** (macro) | — | **101** |
-
-**Test accuracy: 86.1%** (95% CI 0.78–0.92). Transformer encoder (2 layers, 4 heads, d_model 64) over 8-step motion-phenotype windows.
-
-## Motivation
-
-Functional decline in ageing cardiomyocytes shows up in how the cells move before it is obvious in how they look. Frame-to-frame optical flow turns a microscopy video into a time series of contraction and relaxation descriptors, and a sequence model can then separate healthy, aged and damaged cells from that signal alone.
-
-## What is in this repository
-
-`Predictive_Modelling_only_86%.ipynb` - the predictive-modelling stage of the pipeline. It takes a table of per-frame-pair motion features extracted from microscopy video and trains a Transformer classifier to label short temporal windows as Healthy, Aged or Damaged. Upstream optical-flow extraction is run separately; this notebook consumes its output.
-
-## Data
-
-Expected input is `merged_dataset_with_updated_entropy.csv`, one row per frame pair, with the following columns.
-
-- Motion: `Mean_Magnitude`, `Std_Magnitude`, `Max_Magnitude`, `Min_Magnitude`, `Median_Magnitude`, `Mean_Motion_Magnitude`, `Active_Pixel_Ratio`, `Motion_Entropy`, `Direction_Variability`
-- Contractile function: `Contraction_Amplitude`, `Relaxation_Time`, `Beat_Frequency`, `Beat_Interval_Variability`, `Peak_Contraction_Velocity`, `Peak_Relaxation_Velocity`
-- Morphology and signal quality: `Cell_Morphology_Index`, `Nuclear_Morphology_Index`, `tSNR`
-- Index and label: `Frame Pair`, `Classification` (Healthy, Aged, Damaged)
-
-The underlying imaging data are not redistributed here. Please get in touch about access.
-
-## Method
-
-1. Label encoding: Healthy to 0, Aged to 1, Damaged to 2.
-2. Scaling: `RobustScaler` across all feature columns, so heavy-tailed motion magnitudes do not dominate.
-3. Windowing: sliding windows of 8 consecutive frame pairs, labelled by the final element of the window.
-4. Splits: stratified 70 / 15 / 15 train, validation and test, `random_state=42`.
-5. Model: linear embedding to d_model 64, a learned positional embedding, a 2-layer `nn.TransformerEncoder` with 4 attention heads and dropout 0.1, attention pooling over the sequence, then a two-layer classification head.
-6. Evaluation: accuracy, per-class precision, recall and F1, and a confusion matrix on the held-out test split.
-
-Every run calls `set_seed(42)`, which fixes the Python, NumPy, PyTorch and CUDA seeds and sets `cudnn.deterministic = True`, so the reported figures are reproducible.
-
-## Result
-
-The committed run reaches 86.1 per cent test accuracy across the three classes (see *At a glance* above). The notebook outputs also contain training curves, calibration and threshold-tuning analyses.
-
-## Running it
-
-Developed in Google Colab on an NVIDIA A100 with PyTorch built against CUDA 11.8.
-
-```bash
-pip install torch pandas numpy scikit-learn matplotlib seaborn
+```mermaid
+flowchart TD
+    A["Phase-contrast microscopy"]
+    B["Visual annotations and ROI tracking"]
+    C["Nine-frame windows at 5 Hz"]
+    D["Dense optical flow and ROI descriptors"]
+    E["Split by field of view"]
+    F["Training FOVs"]
+    G["Held-out FOVs"]
+    H["Train Feature Transformer"]
+    I["Class probabilities and evaluation"]
+    A --> B --> C --> D --> E
+    E --> F --> H --> I
+    E --> G --> I
 ```
 
-Open the notebook, point `load_and_prepare` at your feature CSV and run all cells. A GPU is convenient but not required at this model size.
+The eight motion descriptors are mean, standard deviation, maximum, minimum, and median flow magnitude, active-pixel ratio, motion entropy, and direction variability. The two geometry descriptors are ROI area and aspect ratio. All sequences from an FOV stay together within each outer split. Feature scaling, hyperparameter selection, and early stopping use data from the training partition.
+
+## Results reported in the revised manuscript
+
+| Model or comparison | Accuracy | Macro-F1 | Macro-AUC |
+| --- | ---: | ---: | ---: |
+| Feature Transformer, full input | 0.838 ± 0.037 | 0.597 ± 0.059 | 0.856 ± 0.073 |
+| Majority-class baseline | 0.729 | 0.281 | — |
+| DIS optical flow | 0.836 ± 0.073 | 0.574 ± 0.111 | 0.856 ± 0.063 |
+| Native-resolution feature extraction | 0.805 ± 0.085 | 0.607 ± 0.102 | 0.881 ± 0.073 |
+| Motion descriptors only | 0.858 ± 0.054 | 0.639 ± 0.108 | 0.902 ± 0.064 |
+| ROI geometry only | 0.753 ± 0.083 | 0.525 ± 0.092 | 0.786 ± 0.094 |
+
+Model values are means ± standard deviations over the matched fold–seed runs. The full model achieved mean one-vs-rest AUCs of **0.966 for Healthy**, **0.649 for Aged**, and **0.953 for Damaged**. Mean recall for Aged was **0.21**. The labels describe expert-assigned visual categories, and the study did not establish their biological correspondence to cellular ageing.
+
+Optical-flow validation included frame warping against a zero-motion baseline, forward–backward consistency, and synthetic displacements. Feature extraction succeeded on all eight independent recordings. Those recordings lacked matching phenotype labels for evaluating classifier performance. [Independent recordings on Zenodo](https://doi.org/10.5281/zenodo.6917163)
+
+## Code and data availability
+
+| Public repository item | Contents |
+| --- | --- |
+| [Predictive modelling notebook](Predictive_Modelling_only_86%25.ipynb) | Earlier 18-feature Transformer experiment using a stratified sequence split. It consumes precomputed features. |
+| [Earlier results figure](docs/figures/results_overview.png) | Held-out confusion matrix and ROC curves from the committed earlier notebook run. |
+
+This checkout contains the earlier implementation. The revised 10-feature feature-extraction scripts, grouped splits, cached features, and final model weights are not included in the public repository. The earlier notebook’s 86.1% test accuracy belongs to its own evaluation and should be cited with that protocol.
+
+To run the earlier notebook, supply the expected per-frame-pair feature CSV, `merged_dataset_with_updated_entropy.csv`, and set its path in `load_and_prepare`. The notebook was developed in Google Colab with PyTorch, pandas, NumPy, scikit-learn, Matplotlib, and Seaborn. In-house microscopy data access is subject to a University of East London data-use agreement.
 
 ## Related projects
 
-- [triFuse-pytorch](https://github.com/datascintist-abusufian/triFuse-pytorch) - scribble-supervised cardiac MRI segmentation
-- [Cardiomyocyte-cell-motion-analysis](https://github.com/datascintist-abusufian/Cardiomyocyte-cell-motion-analysis) - upstream motion phenotyping
-- [Cardiomyocyte-Ageing-Nucleus-Data-Analysis](https://github.com/datascintist-abusufian/Cardiomyocyte-Ageing-Nucleus-Data-Analysis) - nuclear morphology analysis
+- [Cardiomyocyte cell motion analysis](https://github.com/datascintist-abusufian/Cardiomyocyte-cell-motion-analysis)
+- [Cardiomyocyte ageing nucleus data analysis](https://github.com/datascintist-abusufian/Cardiomyocyte-Ageing-Nucleus-Data-Analysis)
+- [triFuse-pytorch](https://github.com/datascintist-abusufian/triFuse-pytorch)
 
 ## Citation
 
-Advanced transformer-based AI framework for early detection and prediction of cardiomyocyte ageing and injury using motion phenotyping. Heart 2025;111(Suppl 3):A269-A271.
+Earlier conference abstract: *Advanced transformer-based AI framework for early detection and prediction of cardiomyocyte ageing and injury using motion phenotyping*. Heart. 2025;111(Suppl 3):A269–A271.
 
-## Author
-
-Md Abu Sufian, PhD researcher, School of Architecture, Computing and Engineering, University of East London. [GitHub profile](https://github.com/datascintist-abusufian) | [LinkedIn](https://www.linkedin.com/in/tacticalbusinessintelligence/)
+**Md Abu Sufian**, PhD researcher, University of East London. [Research website](https://www.abusufian.dev) · [GitHub profile](https://github.com/datascintist-abusufian)
