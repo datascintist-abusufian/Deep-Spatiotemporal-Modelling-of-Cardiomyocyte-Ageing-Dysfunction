@@ -1,0 +1,5 @@
+method,n_real_pairs,photometric_mae,improvement_vs_zero_pct,pct_pairs_better_than_zero,fb_error_px,mean_flow_px,fb_relative_to_flow,synthetic_epe_px,synthetic_epe_sd
+ZeroFlow (baseline),3584,0.03483699,0.0,0.0,0.0,0.0,0.0,1.5718955,0.57120585
+"Farneback USED (n5,s1.2)",3584,0.010703476,69.27554,100.0,0.36729425,3.2117937,0.114357986,0.42045426,0.25690052
+"Farneback ALT (n7,s1.5)",3584,0.0110069765,68.40434,100.0,0.34998554,2.9972217,0.116769984,0.52925855,0.3444188
+DIS (medium),3584,0.0046794615,86.56755,100.0,0.43002436,5.70874,0.07532737,0.082989715,0.024531614

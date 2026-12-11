@@ -1,0 +1,15 @@
+,mean,sd_25runs_ddof1,sd_25runs_ddof0,sd_over_folds
+accuracy,0.838,0.037,0.036,0.021
+macro_f1,0.597,0.059,0.058,0.041
+macro_auc,0.856,0.073,0.072,0.064
+majority_accuracy,0.729,0.037,0.036,0.04
+majority_macro_f1,0.281,0.008,0.008,0.009
+Healthy_precision,0.799,0.183,0.179,0.18
+Healthy_recall,0.752,0.202,0.198,0.178
+Healthy_f1,0.747,0.14,0.137,0.125
+Aged_precision,0.075,0.121,0.119,0.11
+Aged_recall,0.213,0.339,0.332,0.307
+Aged_f1,0.104,0.16,0.157,0.145
+Damaged_precision,0.938,0.053,0.052,0.058
+Damaged_recall,0.948,0.045,0.044,0.033
+Damaged_f1,0.941,0.026,0.025,0.02

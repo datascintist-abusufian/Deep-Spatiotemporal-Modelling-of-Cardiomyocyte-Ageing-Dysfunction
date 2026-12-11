@@ -1,0 +1,6 @@
+run,accuracy,macro_f1,macro_auc,macro_f1 diff vs paper,macro_f1 runs better,macro_f1 folds better,macro_f1 Wilcoxon p (25 pairs),macro_auc diff vs paper,macro_auc runs better,macro_auc folds better,macro_auc Wilcoxon p (25 pairs)
+ablation_geometry_only,0.753 +/- 0.083,0.525 +/- 0.092,0.786 +/- 0.094,-0.072,8/25,0/5,0.0015,-0.070,5/25,1/5,0.001
+ablation_motion_only,0.858 +/- 0.054,0.639 +/- 0.108,0.902 +/- 0.064,+0.042,13/25,3/5,0.1485,+0.046,17/25,3/5,0.0255
+flow_dis_all,0.836 +/- 0.073,0.574 +/- 0.111,0.856 +/- 0.063,-0.024,12/25,4/5,0.9158,-0.001,10/25,2/5,0.731
+native_res_all,0.805 +/- 0.085,0.607 +/- 0.102,0.881 +/- 0.073,+0.010,11/25,3/5,0.8325,+0.025,16/25,4/5,0.0667
+repro_all,0.838 +/- 0.037,0.597 +/- 0.059,0.856 +/- 0.073,,,,,,,,
