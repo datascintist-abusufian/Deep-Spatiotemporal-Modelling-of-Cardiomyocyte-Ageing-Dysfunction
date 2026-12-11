@@ -16,21 +16,13 @@ The revised manuscript introduces a dataset collected in the **Bioscience Labora
 
 ## Workflow block diagram
 
-```mermaid
-flowchart TD
-    A["Phase-contrast microscopy"]
-    B["Visual annotations and ROI tracking"]
-    C["Nine-frame windows at 5 Hz"]
-    D["Dense optical flow and ROI descriptors"]
-    E["Split by field of view"]
-    F["Training FOVs"]
-    G["Held-out FOVs"]
-    H["Train Feature Transformer"]
-    I["Class probabilities and evaluation"]
-    A --> B --> C --> D --> E
-    E --> F --> H --> I
-    E --> G --> I
-```
+**Figure 1a. Motion extraction and feature construction.** Phase-contrast recordings are annotated and tracked, then converted to optical-flow and ROI descriptors. The dashed branch shows the flow-patch input evaluated in the ablation.
+
+[![Figure 1a: Source recordings, ROI tracking, optical flow, and descriptor construction](docs/figures/workflow-panel-a.png)](docs/figures/workflow-panel-a.png)
+
+**Figure 1b. Temporal classification.** The Feature Transformer embeds the descriptor sequence, encodes its temporal structure, and pools the resulting tokens to predict the three visual phenotype categories. The attention illustrations are schematic.
+
+[![Figure 1b: Feature embedding, Transformer encoder, attention pooling, and phenotype classification](docs/figures/workflow-panel-b.png)](docs/figures/workflow-panel-b.png)
 
 The eight motion descriptors are mean, standard deviation, maximum, minimum, and median flow magnitude, active-pixel ratio, motion entropy, and direction variability. The two geometry descriptors are ROI area and aspect ratio. All sequences from an FOV stay together within each outer split. Feature scaling, hyperparameter selection, and early stopping use data from the training partition.
 
