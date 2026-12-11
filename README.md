@@ -71,6 +71,14 @@ The [revision scripts](scripts/) implement the grouped 10-feature evaluation and
 | [06_checks.py](scripts/06_checks.py) | Frame export, optical-flow settings, and per-class AUC checks |
 | [10_class_distributions.py](10_class_distributions.py) | Descriptive feature summaries by visual phenotype |
 
+The Figure 1 asset scripts are also available. They generate intermediate microscopy and descriptor illustrations from authorised local inputs. The repository includes the rendered panels used in the README.
+
+| Figure 1 script | Purpose |
+| --- | --- |
+| [07_figure1_assets.py](scripts/07_figure1_assets.py) | Original ROI, flow and descriptor assets with a provenance CSV |
+| [08_figure1_assets_v2.py](scripts/08_figure1_assets_v2.py) | Updated Healthy example based on the earlier provenance record |
+| [09_figure1_assets_v3.py](scripts/09_figure1_assets_v3.py) | Alternative Healthy example selected for stronger motion, with its own provenance |
+
 The scripts retain their original Windows paths. To run them locally, point the input and output paths to your own analysis folders. The repository includes analysis code and aggregate results for the revision. The microscopy dataset, annotations, grouped split definitions, cached features, sequence-level predictions, and final model weights are not included. The earlier notebook’s 86.1% test accuracy belongs to its own evaluation and should be cited with that protocol.
 
 To run the earlier notebook, supply the expected per-frame-pair feature CSV, `merged_dataset_with_updated_entropy.csv`, and set its path in `load_and_prepare`. The notebook was developed in Google Colab with PyTorch, pandas, NumPy, scikit-learn, Matplotlib, and Seaborn. In-house microscopy data access is subject to a University of East London data-use agreement.
