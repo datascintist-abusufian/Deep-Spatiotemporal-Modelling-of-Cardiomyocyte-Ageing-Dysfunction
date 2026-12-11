@@ -41,6 +41,17 @@ Model values are means ± standard deviations over the matched fold–seed runs.
 
 Optical-flow validation included frame warping against a zero-motion baseline, forward–backward consistency, and synthetic displacements. Feature extraction succeeded on all eight independent recordings. Those recordings lacked matching phenotype labels for evaluating classifier performance. [Independent recordings on Zenodo](https://doi.org/10.5281/zenodo.6917163)
 
+## Published result files
+
+| Analysis | Files |
+| --- | --- |
+| Grouped classification | [Summary across runs](results/cbm-r2/01_perclass_metrics/summary_mean_sd.csv) · [Per-class AUC by fold and seed](results/cbm-r2/01_perclass_metrics/per_class_auc.csv) |
+| Optical-flow validation | [Estimator comparison](results/cbm-r2/02_flow_validation/flow_validation_summary.csv) |
+| Sensitivity and ablation | [Paired comparisons](results/cbm-r2/03_retrain/comparison_vs_paper.csv) · [Primary model](results/cbm-r2/03_retrain/repro_all/run_metrics.csv) · [DIS](results/cbm-r2/03_retrain/flow_dis_all/run_metrics.csv) · [Native resolution](results/cbm-r2/03_retrain/native_res_all/run_metrics.csv) · [Motion only](results/cbm-r2/03_retrain/ablation_motion_only/run_metrics.csv) · [ROI geometry only](results/cbm-r2/03_retrain/ablation_geometry_only/run_metrics.csv) |
+| Feature distributions | [Class-wise medians, quartiles, and descriptive statistics](results/cbm-r2/07_class_distributions/class_distributions.csv) |
+
+Each run-metrics file contains 25 fold-and-seed rows. These outputs support checking the reported summary statistics and ablation results.
+
 ## Code and data availability
 
 | Public repository item | Contents |
@@ -60,7 +71,7 @@ The [revision scripts](scripts/) implement the grouped 10-feature evaluation and
 | [06_checks.py](scripts/06_checks.py) | Frame export, optical-flow settings, and per-class AUC checks |
 | [10_class_distributions.py](10_class_distributions.py) | Descriptive feature summaries by visual phenotype |
 
-The scripts retain their original Windows paths. To run them locally, point the input and output paths to your own analysis folders. The repository includes code only for the revision. The microscopy dataset, annotations, grouped splits, cached features, prediction files, and final model weights are not included. The earlier notebook’s 86.1% test accuracy belongs to its own evaluation and should be cited with that protocol.
+The scripts retain their original Windows paths. To run them locally, point the input and output paths to your own analysis folders. The repository includes analysis code and aggregate results for the revision. The microscopy dataset, annotations, grouped split definitions, cached features, sequence-level predictions, and final model weights are not included. The earlier notebook’s 86.1% test accuracy belongs to its own evaluation and should be cited with that protocol.
 
 To run the earlier notebook, supply the expected per-frame-pair feature CSV, `merged_dataset_with_updated_entropy.csv`, and set its path in `load_and_prepare`. The notebook was developed in Google Colab with PyTorch, pandas, NumPy, scikit-learn, Matplotlib, and Seaborn. In-house microscopy data access is subject to a University of East London data-use agreement.
 
